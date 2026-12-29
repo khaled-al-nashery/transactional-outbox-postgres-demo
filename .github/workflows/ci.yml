@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: outbox
+          POSTGRES_PASSWORD: outbox
+          POSTGRES_DB: outbox_demo
+        ports:
+          - 5439:5432
+        options: >-
+          --health-cmd="pg_isready -U outbox -d outbox_demo"
+          --health-interval=2s
+          --health-timeout=3s
+          --health-retries=20
+
+    env:
+      DATABASE_URL: postgres://outbox:outbox@127.0.0.1:5439/outbox_demo
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run zero-Docker SQLite fault-injection tests
+        run: npm test
+
+      - name: Apply PostgreSQL schema
+        run: PGPASSWORD=outbox psql -h 127.0.0.1 -p 5439 -U outbox -d outbox_demo -f sql/001-schema.sql
+
+      - name: Run PostgreSQL 16 integration tests
+        run: npm run test:postgres
+
+      - name: Run PostgreSQL 16 demo
+        run: npm run demo:postgres

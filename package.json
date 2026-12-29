@@ -1,0 +1,26 @@
+{
+  "name": "transactional-outbox-postgres-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reproducible Transactional Outbox (PostgreSQL FOR UPDATE SKIP LOCKED) and distributed fault-injection lab in TypeScript/Node.js.",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lab:sqlite": "node src/sqlite/fault-injection-lab.ts",
+    "demo:postgres": "node src/postgres/demo.ts",
+    "test": "node --test test/sqlite-lab.test.ts",
+    "test:postgres": "node --test test/postgres-outbox.test.ts",
+    "test:all": "node --test test/sqlite-lab.test.ts test/postgres-outbox.test.ts"
+  },
+  "dependencies": {
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/pg": "^8.11.14",
+    "typescript": "^5.8.3"
+  }
+}
